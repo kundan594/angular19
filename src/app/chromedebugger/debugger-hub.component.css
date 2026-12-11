@@ -1,0 +1,151 @@
+/* ── Debugger Hub ── */
+
+.hub-wrapper {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.hub-hero {
+  background: #0f172a;
+  color: #f1f5f9;
+  padding: 36px 32px 28px;
+}
+
+.hub-hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.hub-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.hub-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.hub-title h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.hub-title p {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.hub-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legend-pill {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 28px auto;
+  padding: 0 24px 40px;
+}
+
+.scenario-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px 22px 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, box-shadow .15s;
+  cursor: pointer;
+}
+
+.scenario-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 16px rgba(59,130,246,.12);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-badge {
+  display: inline-block;
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.card-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.card-arrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b82f6;
+  align-self: flex-end;
+}
+
+/* Panel colour coding */
+.card-panel { padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+
+.panel-elements    { background: #e0f2fe; color: #075985; }
+.panel-console     { background: #fef9c3; color: #713f12; }
+.panel-sources     { background: #f3e8ff; color: #6b21a8; }
+.panel-network     { background: #dcfce7; color: #14532d; }
+.panel-performance { background: #fff7ed; color: #9a3412; }
+.panel-memory      { background: #fce7f3; color: #9d174d; }
+.panel-application { background: #e0f2fe; color: #075985; }
+.panel-lighthouse  { background: #fef3c7; color: #92400e; }
+
+/* Legend pills match panel colours */
+.legend-pill.elements    { background: #1e3a5f; color: #bae6fd; }
+.legend-pill.console     { background: #3f3000; color: #fde68a; }
+.legend-pill.sources     { background: #3b1a63; color: #e9d5ff; }
+.legend-pill.network     { background: #0a3720; color: #bbf7d0; }
+.legend-pill.performance { background: #3f1800; color: #fed7aa; }
+.legend-pill.memory      { background: #3d0030; color: #fbcfe8; }
+.legend-pill.application { background: #1e3a5f; color: #bae6fd; }
+.legend-pill.lighthouse  { background: #3f2800; color: #fef08a; }

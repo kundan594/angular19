@@ -1,0 +1,135 @@
+/* ── shared-dbg.css — used by all dbg-*.component.ts scenario cards ── */
+
+.dbg-card {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  max-width: 860px;
+  margin: 24px auto;
+  padding: 28px 32px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.dbg-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #1e293b;
+  color: #f8fafc;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 12px;
+}
+
+.dbg-card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.dbg-desc {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.dbg-issue-box {
+  background: #fff1f2;
+  border-left: 4px solid #f43f5e;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #881337;
+  margin-bottom: 18px;
+}
+
+.dbg-fix-box {
+  background: #f0fdf4;
+  border-left: 4px solid #22c55e;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #14532d;
+  margin-bottom: 18px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.btn-bug {
+  padding: 8px 16px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-bug:hover { background: #dc2626; }
+
+.btn-secondary {
+  padding: 8px 16px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-secondary:hover { background: #e2e8f0; }
+
+.dbg-log, .api-log {
+  background: #0f172a;
+  color: #94a3b8;
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.log-line.dup  { color: #f87171; }
+.log-line.ok   { color: #4ade80; }
+.api-line      { color: #a78bfa; }
+
+.dbg-steps {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 12px;
+}
+
+.dbg-steps ol { margin: 8px 0 0 18px; padding: 0; }
+.dbg-steps li { margin-bottom: 5px; line-height: 1.6; }
+
+code {
+  background: #e2e8f0;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  font-size: 12px;
+  color: #0f172a;
+}
+
+.spinner { font-size: 15px; color: #f59e0b; padding: 12px 0; }
+
+.row {
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}

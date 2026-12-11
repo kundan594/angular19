@@ -1,0 +1,227 @@
+<div class="debugger-container">
+  <h1>Chrome DevTools Debugger: Scenario B — Click Fires Multiple Times (Double Trigger)</h1>
+  <p class="description">
+    Interactive simulation of three root causes that make a click handler fire more than once.
+    Open DevTools → Elements → select the button → <strong>Event Listeners tab</strong> to watch duplicates appear live.
+  </p>
+
+  <!-- Guide Box -->
+  <div class="guide-box">
+    <h3>🔍 Why Does a Click Fire Multiple Times?</h3>
+    <ol>
+      <li>
+        <strong>Manual <code>addEventListener</code> without <code>removeEventListener</code></strong> —
+        each re-init adds another listener on top. Click <em>"Simulate Re-init"</em> and watch
+        the Event Listeners count climb.
+      </li>
+      <li>
+        <strong><code>*ngFor</code> without <code>trackBy</code></strong> — Angular destroys and re-creates
+        every DOM node on each array change, re-registering all <code>(click)</code> bindings.
+      </li>
+      <li>
+        <strong>Component created/destroyed in a loop</strong> (modal, tab) — a <code>window</code> listener
+        added in <code>ngOnInit</code> without removal in <code>ngOnDestroy</code> stacks on every open cycle.
+      </li>
+    </ol>
+  </div>
+
+  <div class="scenarios-grid">
+
+    <!-- ── Case 1: Manual addEventListener ── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 1</span>
+        <h2>Manual addEventListener — No Cleanup</h2>
+      </div>
+      <p class="card-desc">
+        Each click of <strong>"Simulate Re-init"</strong> adds a brand-new listener to the same button
+        without removing the previous one — exactly what happens when <code>ngOnInit</code> runs
+        again without a matching <code>ngOnDestroy</code> cleanup.
+        <br><br>
+        <strong>How to see duplicates:</strong> Select the green button in DevTools Elements →
+        Event Listeners tab → click "Simulate Re-init" → watch <code>click</code> entries multiply.
+      </p>
+      <div class="controls">
+        <button class="btn btn-warning" (click)="addManualListener()">
+          ⚡ Simulate Re-init (add listener #{{ manualListenerCount + 1 }})
+        </button>
+        <button class="btn btn-outline" (click)="clearManualLog()" style="margin-left:8px">Clear Log</button>
+      </div>
+      <div class="demo-area">
+        <!-- #manualBtn is the ViewChild reference used in the TS to attach raw addEventListener -->
+        <button #manualBtn class="btn btn-primary">
+          🎯 Click Me — Listeners attached: {{ manualListenerCount }}
+        </button>
+      </div>
+      <div class="console-box">
+        <strong>Logs: (each unique listener fires separately)</strong>
+        <div *ngIf="manualLog.length === 0" class="muted">Click the green button to see listeners fire.</div>
+        <div *ngFor="let log of manualLog" class="log-entry">{{ log }}</div>
+      </div>
+      <div class="fix-box">
+        <strong>✅ Fix:</strong>
+        <pre><code>ngOnDestroy() &#123;
+  this.btn.removeEventListener('click', this.handler);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- ── Case 2: *ngFor without trackBy ── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 2</span>
+        <h2>*ngFor Without trackBy Re-registers Listeners</h2>
+      </div>
+
+      <!-- Mode banner -->
+      <div [style.background]="useTrackBy ? '#d1fae5' : '#fee2e2'"
+           [style.border]="useTrackBy ? '2px solid #10b981' : '2px solid #ef4444'"
+           style="border-radius:6px; padding:10px 14px; margin-bottom:10px; font-size:0.88rem;">
+        <strong>Current mode:</strong>
+        <span *ngIf="!useTrackBy"> ❌ NO trackBy — Angular destroys + recreates DOM nodes on every re-render</span>
+        <span *ngIf="useTrackBy">  ✅ WITH trackBy — Angular reuses existing DOM nodes, no destroy/recreate</span>
+        <br>
+        <strong>Render cycle:</strong> #{{ renderCount }}
+        <br>
+        <strong>⚠️ Profiler tip:</strong> click "Re-render List" first, then in the bar chart find a bar
+        where <strong>Source: click</strong> (NOT Source: setTimeout) → click that bar → click _NgForOf row.
+      </div>
+
+      <p class="card-desc">
+        Each button shows <strong>"born on render #N"</strong> — when the DOM node was first created.
+        <br>
+        <strong>Without trackBy:</strong> every "Re-render List" click shows a new birth cycle — node was destroyed and recreated.
+        <br>
+        <strong>With trackBy:</strong> birth cycle stays at 0 forever — same DOM node reused every time.
+        <br><br>
+        <strong>In Angular Profiler:</strong> start recording → click "Re-render List" 5× → stop →
+        click a tall bar → click <code>_NgForOf</code> row → look for <code>ngOnChanges</code>.
+      </p>
+
+      <div class="controls" style="gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-warning" (click)="recreateList()">
+          ⚡ Re-render List (render #{{ renderCount + 1 }})
+        </button>
+        <button
+          [class]="useTrackBy ? 'btn btn-danger' : 'btn btn-success'"
+          (click)="toggleTrackBy()">
+          {{ useTrackBy ? '🔴 Switch to NO trackBy' : '✅ Switch to WITH trackBy' }}
+        </button>
+        <button class="btn btn-outline" (click)="clearForLog()">Clear Log</button>
+      </div>
+
+      <div class="demo-area" style="flex-direction: column; gap: 8px;">
+        <ng-container *ngIf="!useTrackBy">
+          <button
+            *ngFor="let item of items"
+            class="btn btn-primary"
+            (click)="onForItemClick(item)">
+            🎯 {{ item.label }} — born on render #{{ getNodeBirth(item.id) }}
+          </button>
+        </ng-container>
+        <ng-container *ngIf="useTrackBy">
+          <button
+            *ngFor="let item of items; trackBy: trackById"
+            class="btn btn-primary"
+            (click)="onForItemClick(item)">
+            🎯 {{ item.label }} — born on render #{{ getNodeBirth(item.id) }}
+          </button>
+        </ng-container>
+      </div>
+
+      <div style="background:#f0f4ff; border:1px solid #c7d7fd; border-radius:6px; padding:10px 14px; margin-top:8px; font-size:0.83rem;">
+        <strong>🔬 What to look for in Angular Profiler (DevTools → Angular → Profiler):</strong>
+        <table style="width:100%; margin-top:6px; border-collapse:collapse; font-size:0.82rem;">
+          <tr style="background:#e0e7ff;">
+            <th style="padding:4px 8px; text-align:left;">Mode</th>
+            <th style="padding:4px 8px; text-align:left;">NgForOf Method</th>
+            <th style="padding:4px 8px; text-align:left;">Time</th>
+            <th style="padding:4px 8px; text-align:left;">Meaning</th>
+          </tr>
+          <tr style="background:#fee2e2;">
+            <td style="padding:4px 8px;">❌ No trackBy</td>
+            <td style="padding:4px 8px;"><code>ngDoCheck</code> + <code>ngOnChanges</code></td>
+            <td style="padding:4px 8px;">~5–15ms</td>
+            <td style="padding:4px 8px;">DOM destroyed + recreated</td>
+          </tr>
+          <tr style="background:#d1fae5;">
+            <td style="padding:4px 8px;">✅ With trackBy</td>
+            <td style="padding:4px 8px;"><code>ngDoCheck</code> only</td>
+            <td style="padding:4px 8px;">~0.1ms</td>
+            <td style="padding:4px 8px;">Nodes reused, nothing recreated</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="console-box">
+        <strong>Logs:</strong>
+        <div *ngIf="nForLog.length === 0" class="muted">Click any item button to log the event.</div>
+        <div *ngFor="let log of nForLog" class="log-entry">{{ log }}</div>
+      </div>
+      <div class="fix-box">
+        <strong>✅ Fix:</strong>
+        <pre><code>*ngFor="let item of items; trackBy: trackById"
+
+trackById(_index: number, item: &#123; id: number &#125;) &#123;
+  return item.id;
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- ── Case 3: Modal lifecycle ── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 3</span>
+        <h2>Modal / Tab Lifecycle — Accumulating window Listeners</h2>
+      </div>
+      <p class="card-desc">
+        Each time you <strong>Open</strong> the modal a new <code>window</code> click listener is added.
+        Closing does NOT remove it (simulating a missing <code>ngOnDestroy</code>).
+        Open → close → open again — each cycle stacks another listener.
+        <br><br>
+        <strong>Expected:</strong> after 3 open/close cycles, one click anywhere fires
+        <strong>3 separate log entries</strong> — one per stacked listener.
+      </p>
+      <div class="controls">
+        <button class="btn btn-warning" (click)="openModal()" [disabled]="modalOpen">
+          ⚡ Open Modal (adds window listener #{{ windowListenerCount + 1 }})
+        </button>
+        <button class="btn btn-outline" (click)="clearModalLog()" style="margin-left:8px">Clear Log</button>
+      </div>
+      <div class="demo-area" style="flex-direction: column; align-items: stretch;">
+        <div *ngIf="modalOpen" class="modal-sim">
+          <div class="modal-header">
+            <strong>Modal open — window listener #{{ windowListenerCount }} is active</strong>
+            <button class="btn btn-secondary" (click)="closeModal()">✕ Close (NO cleanup)</button>
+          </div>
+          <p class="muted" style="margin: 8px 0 0; font-size:0.82rem;">
+            Click anywhere on the page — every stacked listener will fire.
+            Close and re-open to stack another.
+          </p>
+        </div>
+        <div *ngIf="!modalOpen" class="muted" style="font-size:0.85rem; text-align:center">
+          Modal is closed. Total stacked window listeners: <strong>{{ windowListenerCount }}</strong>.
+          <br>Click anywhere to see how many fire at once.
+        </div>
+      </div>
+      <div class="console-box">
+        <strong>window click logs: ({{ windowListenerCount }} listeners stacked)</strong>
+        <div *ngIf="modalLog.length === 0" class="muted">Open modal then click anywhere on the page.</div>
+        <div *ngFor="let log of modalLog" class="log-entry">{{ log }}</div>
+      </div>
+      <div class="fix-box">
+        <strong>✅ Fix:</strong>
+        <pre><code>ngOnDestroy() &#123;
+  window.removeEventListener('click', this.handler);
+&#125;</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-outline" (click)="clearManualLog(); clearForLog(); clearModalLog()">
+      Clear All Logs
+    </button>
+  </div>
+</div>

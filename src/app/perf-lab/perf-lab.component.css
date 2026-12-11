@@ -1,0 +1,121 @@
+.lab {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1rem 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+/* ── Header ── */
+.lab-top { text-align: center; margin-bottom: 0.5rem; }
+.lab-top h1 { font-size: 1.5rem; color: #1f2328; margin: 0 0 0.4rem; }
+.lab-top p  { color: #57606a; margin: 0 0 0.8rem; font-size: 0.88rem; }
+
+.setup {
+  display: inline-block;
+  background: #fffbeb; border: 1px solid #fcd34d;
+  border-radius: 8px; padding: 8px 16px;
+  font-size: 0.83rem; color: #78350f;
+  margin-bottom: 0.6rem;
+}
+.setup kbd {
+  background: #e5e7eb; border: 1px solid #d1d5db;
+  border-radius: 3px; padding: 1px 4px; font-size: 0.8em;
+}
+
+.btn-clear {
+  display: block; margin: 0.4rem auto 0;
+  padding: 5px 16px; background: #f3f4f6;
+  border: 1px solid #d1d5db; border-radius: 6px;
+  color: #374151; font-size: 0.83rem; cursor: pointer;
+}
+.btn-clear:hover { background: #e5e7eb; }
+
+/* ── Scenario cards ── */
+.card {
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.card.active { border-color: #3b82d4; }
+
+.tag {
+  position: absolute; top: 12px; right: 14px;
+  background: #e0e7ff; color: #3730a3;
+  font-size: 0.68rem; font-weight: 700;
+  padding: 2px 9px; border-radius: 10px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.card h2 { font-size: 0.97rem; color: #1f2328; margin: 0 0 0.35rem; }
+
+.desc {
+  font-size: 0.84rem; color: #57606a;
+  margin: 0 0 0.75rem; line-height: 1.5;
+}
+.desc code { background: #f3f4f6; padding: 1px 4px; border-radius: 3px; font-size: 0.82em; }
+
+/* ── Steps ── */
+.steps {
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: 7px; padding: 8px 14px;
+  font-size: 0.82rem; color: #14532d;
+  margin-bottom: 0.75rem;
+}
+.steps b { display: block; margin-bottom: 3px; }
+.steps ol { margin: 0; padding-left: 1.2rem; }
+.steps li { margin-bottom: 2px; line-height: 1.5; }
+.steps code { background: #dcfce7; padding: 1px 4px; border-radius: 3px; font-size: 0.8em; }
+.steps b code { background: none; font-size: inherit; }
+
+/* ── Buttons ── */
+.btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 0.7rem; }
+
+.btn {
+  padding: 6px 16px; border: none; border-radius: 6px;
+  font-size: 0.84rem; font-weight: 500; cursor: pointer;
+  transition: opacity 0.12s;
+}
+.btn:hover { opacity: 0.82; }
+
+.btn.ok   { background: #d1fae5; color: #065f46; }
+.btn.warn { background: #fef3c7; color: #78350f; }
+.btn.bad  { background: #fee2e2; color: #991b1b; }
+.btn.fast { background: #e0e7ff; color: #3730a3; }
+
+/* ── Output log ── */
+.log {
+  background: #0f172a; border-radius: 7px;
+  padding: 10px 14px; max-height: 200px; overflow-y: auto;
+}
+.line {
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: 0.78rem; color: #94a3b8;
+  padding: 2px 0; border-bottom: 1px solid #1e293b;
+  white-space: pre-wrap;
+}
+.line.note { color: #38bdf8; }
+
+/* ── CD stress bar ── */
+.cd-wrap { font-size: 0.85rem; color: #374151; margin-bottom: 0.5rem; }
+.cd-bar  { height: 6px; background: #e5e7eb; border-radius: 4px; margin-top: 5px; overflow: hidden; }
+.cd-fill { height: 100%; background: #3b82d4; border-radius: 4px; transition: width 0.08s; }
+
+/* ── Table ── */
+.table-wrap {
+  margin-top: 0.6rem; max-height: 200px; overflow-y: auto;
+  border: 1px solid #e5e7eb; border-radius: 7px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+th {
+  background: #f3f4f6; padding: 6px 10px;
+  text-align: left; font-weight: 600; color: #374151;
+  position: sticky; top: 0;
+}
+td { padding: 5px 10px; border-bottom: 1px solid #f3f4f6; color: #1f2328; }

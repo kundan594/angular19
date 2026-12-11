@@ -1,0 +1,380 @@
+<div class="lab">
+
+  <!-- ── HEADER ──────────────────────────────────────────────────────────── -->
+  <div class="lab-top">
+    <h1>⚡ Performance Panel Lab</h1>
+    <p>12 reproducible scenarios — one per section of the Chrome DevTools Performance Guide.
+       Start a recording, trigger a scenario, stop, then follow the exact steps shown.</p>
+    <div class="setup">
+      <strong>Setup before every recording:</strong>
+      Incognito window (<kbd>Ctrl+Shift+N</kbd>) →
+      DevTools → Performance → ⚙️ → CPU: <strong>4× slowdown</strong> → ⏺ Record
+    </div>
+    <button class="btn-clear" (click)="clearAll()">🗑 Clear All</button>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S1 — LONG TASKS  (Guide §5)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s1'">
+    <div class="tag">§5 Long Tasks</div>
+    <h2>Scenario 1 — Long Task Simulation</h2>
+    <p class="desc">
+      Spins the CPU for a fixed duration. Under 50ms = safe. Over 50ms = red-triangle Long Task
+      in the flame chart — the browser cannot handle any user input during this time.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Click ⏺ Record → click a button below → click ⏹ Stop</li>
+        <li>Flame chart → look for a wide solid-yellow block</li>
+        <li>300ms / 80ms block has a <b>red triangle</b> in the top-right corner = Long Task ❌</li>
+        <li>20ms block has NO red triangle = safe ✅</li>
+        <li>Click the red-triangle block → Summary tab → "Total time: ~Xms"</li>
+        <li>Timings row → <code>LongTask_Xms</code> marker shows exact duration</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn ok"   (click)="runLongTask(20)">✅ 20ms (safe)</button>
+      <button class="btn warn" (click)="runLongTask(80)">⚠️ 80ms (Long Task)</button>
+      <button class="btn bad"  (click)="runLongTask(300)">❌ 300ms (severe jank)</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s1'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S2 — O(n) COMB PATTERN  (Guide §6)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard.startsWith('s2')">
+    <div class="tag">§6 O(n) Loop</div>
+    <h2>Scenario 2 — O(n²) Comb vs O(1) Map</h2>
+    <p class="desc">
+      Resolves userId → userName for 5,000 orders.
+      Slow: <code>Array.find()</code> per order = 5 million comparisons.
+      Fast: <code>Map.get()</code> per order = 5,000 lookups.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Record → click Slow → Stop → <b>Bottom-Up tab</b> → sort "Self Time" ↓</li>
+        <li><code>Array.find</code> appears at the <b>top</b> with high Self Time = your bottleneck</li>
+        <li>Flame chart → zoom in → "comb" pattern: <code>[find][find][find]…</code> 5000 times</li>
+        <li>Record → click Fast → Stop → Bottom-Up → <code>Array.find</code> is <b>GONE</b></li>
+        <li>Duration drops 50–100× (check the result log)</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn bad"  (click)="runOnN()">🐢 Slow — O(n) Array.find</button>
+      <button class="btn fast" (click)="runO1()">⚡ Fast — O(1) Map.get</button>
+    </div>
+    <div class="log" *ngIf="activeCard.startsWith('s2')">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+    <div class="table-wrap" *ngIf="activeCard.startsWith('s2') && tableRows.length">
+      <table>
+        <thead><tr><th>ID</th><th>User</th><th>Product</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let r of tableRows">
+            <td>{{r.id}}</td><td>{{r['userName']}}</td><td>{{r.product}}</td><td>{{r.total}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S3 — CHANGE DETECTION COST  (Guide §7)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s3'">
+    <div class="tag">§7 Change Detection</div>
+    <h2>Scenario 3 — Change Detection Stress (500 cycles)</h2>
+    <p class="desc">
+      Mutates a counter at maximum speed to fire 500 Angular CD cycles.
+      Every cycle calls <code>checkAndUpdateView</code> on this component.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Click ⏺ Record → click Start → wait for counter to reach 500 → ⏹ Stop</li>
+        <li>Flame chart → dense band of <code>[checkAndUpdateView]</code> bars</li>
+        <li>Timings row → <code>cd_100</code>, <code>cd_200</code>… markers every 100 cycles</li>
+        <li>Console → <code>ng.profiler.timeChangeDetection()</code> → see avg ms per cycle</li>
+        <li>Compare: Default CD vs what OnPush would look like (1 bar vs 500)</li>
+      </ol>
+    </div>
+    <div class="cd-wrap" *ngIf="activeCard==='s3'">
+      <span>CD cycles: <b>{{cdCount}}</b> / 500</span>
+      <div class="cd-bar"><div class="cd-fill" [style.width.%]="(cdCount/500)*100"></div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn warn" (click)="startCdStress()">⏺ Start 500 Cycles</button>
+      <button class="btn ok"   (click)="stopCdStress()">⏹ Stop</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s3'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S4 — BOTTOM-UP SELF TIME  (Guide §8)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard.startsWith('s4')">
+    <div class="tag">§8 Bottom-Up</div>
+    <h2>Scenario 4 — Bottom-Up Self Time Analysis</h2>
+    <p class="desc">
+      Heavy: <code>Array.find</code> + string reverse per row.
+      Lean: <code>Map.get</code> only.
+      Compare the Self Time column in Bottom-Up between the two recordings.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Record → click Heavy → Stop → <b>Bottom-Up</b> → sort Self Time ↓</li>
+        <li><code>Array.find</code> ~60–80ms, <code>String.split</code> ~10–20ms at top</li>
+        <li>Record → click Lean → Stop → Bottom-Up → those entries <b>vanish</b></li>
+        <li>Angular's <code>checkAndUpdateView</code> is now at top = your JS is no longer the bottleneck</li>
+        <li>Rule: when Angular internals are at the top of Self Time, your code is already lean</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn bad"  (click)="runBottomUpHeavy()">🐢 Heavy (Array.find + string ops)</button>
+      <button class="btn fast" (click)="runBottomUpLean()">⚡ Lean (Map.get only)</button>
+    </div>
+    <div class="log" *ngIf="activeCard.startsWith('s4')">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S5 — CALL TREE TOP-DOWN  (Guide §9)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s5'">
+    <div class="tag">§9 Call Tree</div>
+    <h2>Scenario 5 — Call Tree Top-Down Path</h2>
+    <p class="desc">
+      A deliberate deep call chain: <code>runCallTree → simulateOrderService → processOrders → Array.find</code>.
+      Use the Call Tree tab to find which leaf is consuming 70%+ of total time.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Record → click Run → Stop → <b>Call Tree</b> tab</li>
+        <li>Expand: <code>runCallTree (100%)</code></li>
+        <li>→ <code>simulateOrderService (~95%)</code></li>
+        <li>→ <code>processOrders (~90%)</code></li>
+        <li>→ <code>Array.find (~70%)</code> ← 70% of ALL time is in this one leaf</li>
+        <li>This is the leaf you fix — everything above it is just delegation overhead</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn warn" (click)="runCallTree()">▶ Run Call Tree Scenario</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s5'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S6 — DOM NODE LEAK  (Guide §10)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s6'">
+    <div class="tag">§10 Memory / DOM</div>
+    <h2>Scenario 6 — DOM Node Memory Leak</h2>
+    <p class="desc">
+      Appends 500 hidden <code>&lt;div&gt;</code> nodes to <code>document.body</code> and never removes them.
+      The green "DOM nodes" line in the Memory track climbs without falling.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Performance → ⚙️ → check <b>Memory</b> checkbox → ⏺ Record</li>
+        <li>Click Leak Nodes → Stop → see <b>green line</b> (DOM nodes) climb</li>
+        <li>Re-record → click Remove Nodes → green line drops back to baseline</li>
+        <li>Or: Memory tab → Heap Snapshot → search <code>leaked-node</code> → all still retained</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn bad" (click)="runMemoryLeak(true)">❌ Leak 500 DOM Nodes</button>
+      <button class="btn ok"  (click)="runMemoryLeak(false)">✅ Remove Leaked Nodes</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s6'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S7 — PERFORMANCE MARKS  (Guide §11)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s7'">
+    <div class="tag">§11 Perf Marks</div>
+    <h2>Scenario 7 — performance.mark() in the Timings Row</h2>
+    <p class="desc">
+      Adds <code>filterOrders</code>, <code>mapOrders</code>, <code>lookupUsers</code>
+      as named markers. Each appears as a clickable block in the Timings row.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>⏺ Record → click Add Marks → ⏹ Stop</li>
+        <li>Timings row → three named blocks: <code>filterOrders</code> | <code>mapOrders</code> | <code>lookupUsers</code></li>
+        <li>Click each block → Summary tab shows exact start time and duration</li>
+        <li>Wider block = longer operation = optimization target</li>
+        <li>This is how you pin YOUR code exactly in the timeline (no guessing which bar is yours)</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn fast" (click)="runPerfMarks()">📌 Add Performance Marks</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s7'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S8 — CD MARKS PER CYCLE  (Guide §11 applied to CD)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s8'">
+    <div class="tag">§11 CD Marks</div>
+    <h2>Scenario 8 — One Mark Per Change Detection Cycle</h2>
+    <p class="desc">
+      Adds a <code>cd-start-N</code> / <code>cd-end-N</code> pair to the Timings row
+      for each of 20 change detection cycles — so you can see exactly how long each cycle takes.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>⏺ Record → click Run → ⏹ Stop</li>
+        <li>Timings row → 20 <code>cd-cycle-N</code> blocks appear</li>
+        <li>Click each → Summary → duration varies per cycle = CD is not free</li>
+        <li>This is the pattern to add to <code>ngDoCheck</code> / <code>ngAfterViewChecked</code> in your real components</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn warn" (click)="runCdMarks()">📌 Run 20 CD Mark Cycles</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s8'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S9 — CPU THROTTLE EFFECT  (Guide §1)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s9'">
+    <div class="tag">§1 CPU Throttle</div>
+    <h2>Scenario 9 — Same Code Under Different CPU Throttle</h2>
+    <p class="desc">
+      Run the same O(n) sort three times — once with no throttle, once with 4×, once with 6×.
+      The result log shows the actual duration at the current throttle setting.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Run with CPU = <b>1×</b> (off) → note duration in log</li>
+        <li>DevTools → ⚙️ → CPU: <b>4× slowdown</b> → run again → compare</li>
+        <li>CPU: <b>6× slowdown</b> → run again → compare</li>
+        <li>Same code that takes 20ms on your MacBook M3 takes 80–120ms for a real user</li>
+        <li>Rule: always profile with 4× throttle to simulate a real user's machine</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn warn" (click)="runThrottleDemo()">▶ Run Throttle Demo</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s9'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S10 — LAYOUT THRASH  (Guide §2 purple bars)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s10'">
+    <div class="tag">§2 Layout Thrash</div>
+    <h2>Scenario 10 — Forced Layout / Layout Thrash</h2>
+    <p class="desc">
+      Reads <code>offsetHeight</code> (forces layout) then writes <code>style.height</code>
+      (invalidates layout) 200 times in a loop — triggering 200 synchronous layout recalculations.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>⏺ Record → click Trigger Layout Thrash → ⏹ Stop</li>
+        <li>Flame chart → alternating <b>yellow (JS)</b> + <b>purple (Rendering)</b> bars</li>
+        <li>Purple bars = browser forced to recalculate layout between every read/write</li>
+        <li>FPS chart → red/orange gaps = frames dropped</li>
+        <li>Fix: batch all reads first, then all writes (no interleaving)</li>
+      </ol>
+    </div>
+    <!-- the box that gets thrashed -->
+    <div id="thrash-box" style="height:40px; background:#e0e7ff; border-radius:6px; margin-bottom:8px; transition:none">
+      Layout thrash target box
+    </div>
+    <div class="btn-row">
+      <button class="btn bad" (click)="runLayoutThrash()">❌ Trigger 200× Layout Thrash</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s10'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S11 — MEMORY SAWTOOTH vs LEAK  (Guide §10)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard==='s11'">
+    <div class="tag">§10 Memory Track</div>
+    <h2>Scenario 11 — JS Heap Sawtooth vs Straight-Line Leak</h2>
+    <p class="desc">
+      Healthy: objects created then released → GC collects → sawtooth shape.
+      Leak: objects accumulated in a global array → GC cannot collect → heap keeps climbing.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>Performance → ⚙️ → check <b>Memory</b> → ⏺ Record</li>
+        <li>Click Healthy → blue JS Heap line <b>rises then falls</b> = sawtooth ✅</li>
+        <li>Click Leak (click several times) → blue line <b>keeps climbing</b> = memory leak ❌</li>
+        <li>Console → <code>window.__perfLabLeak.length</code> → grows with each click</li>
+        <li>Fix: <code>delete window.__perfLabLeak</code> in Console to release all references</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn ok"  (click)="runMemoryPattern('healthy')">✅ Healthy (sawtooth)</button>
+      <button class="btn bad" (click)="runMemoryPattern('leak')">❌ Leak (straight line, click 5×)</button>
+    </div>
+    <div class="log" *ngIf="activeCard==='s11'">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────────────────────────────────
+       S12 — BEFORE / AFTER COMPARISON  (Guide §12)
+  ──────────────────────────────────────────────────────────────────────────-->
+  <div class="card" [class.active]="activeCard.startsWith('s12')">
+    <div class="tag">§12 Before/After</div>
+    <h2>Scenario 12 — Before vs After Optimization Comparison</h2>
+    <p class="desc">
+      Record BEFORE (O(n) sort + find + string ops) and AFTER (O(1) map, pre-sorted, no string ops)
+      separately, then compare Long Task duration and Bottom-Up Self Time between the two traces.
+    </p>
+    <div class="steps">
+      <b>What to see in Performance panel:</b>
+      <ol>
+        <li>⏺ Record → click BEFORE → ⏹ Stop → note Long Task duration + Bottom-Up top entry</li>
+        <li>⏺ Record → click AFTER → ⏹ Stop → compare both recordings</li>
+        <li>Expected BEFORE: Array.find at top of Self Time, possible Long Task >50ms</li>
+        <li>Expected AFTER: Long Task gone, Array.find gone, 10–50× faster</li>
+        <li>Flame chart shape: BEFORE = wide block, AFTER = tiny sliver</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn bad"  (click)="runBeforeOptimization()">🐢 BEFORE — O(n) slow path</button>
+      <button class="btn fast" (click)="runAfterOptimization()">⚡ AFTER  — O(1) optimized</button>
+    </div>
+    <div class="log" *ngIf="activeCard.startsWith('s12')">
+      <div *ngFor="let l of log" class="line" [class.note]="l.startsWith('▶') || l.startsWith('   ')">{{l}}</div>
+    </div>
+  </div>
+
+</div>

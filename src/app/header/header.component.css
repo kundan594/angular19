@@ -1,102 +1,186 @@
+/* ── Header bar ── */
 header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  width: 90%;
-  max-width: 50rem;
-  margin: 0 auto 2rem auto;
-  text-align: center;
-  background: linear-gradient(
-    to bottom,
-    #2c0a4c,
-    #450d80
-  );
-  padding: 1rem;
-  border-bottom-right-radius: 12px;
-  border-bottom-left-radius: 12px;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(90deg, #2c0a4c 0%, #450d80 100%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
 }
 
-img {
-  width: 3.5rem;
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 56px;
+}
+
+/* ── Brand ── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
-h1 {
-  font-size: 1.25rem;
-  margin: 0;
-  padding: 0;
-}
-
-p {
-  margin: 0;
-  font-size: 0.8rem;
-  text-wrap: balance;
-}
-
-@media (min-width: 768px) {
-  header {
-    padding: 2rem;
-  }
-
-  img {
-    width: 4.5rem;
-  }
-
-  h1 {
-    font-size: 1.5rem;
-    margin: 0;
-    padding: 0;
-  }
-}
-
-
-.nav {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  align-items: center;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-  padding: 0 32px;
-  margin: 0;
-  height: 60px;
-  border-radius: 0 0 12px 12px;
-  z-index: 1000;
-}
-
-.nav li {
-  list-style: none;
-  margin: 0 0 0 18px;
-  padding: 0;
-}
-
-.nav a {
-  display: block;
-  padding: 10px 18px;
-  color: #333;
-  text-decoration: none;
+.brand-name {
+  color: #fff;
   font-size: 1.1rem;
-  border-radius: 6px;
-  transition: background 0.2s, color 0.2s;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.nav a:hover,
-.nav a.active {
-  background: #1976d2;
+/* ── Nav ── */
+.nav > ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav > ul > li > a {
+  display: block;
+  padding: 6px 14px;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 0.88rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav > ul > li > a:hover,
+.nav > ul > li > a.active {
+  background: rgba(255, 255, 255, 0.15);
   color: #fff;
 }
 
-@media (max-width: 800px) {
-  .nav {
-    flex-direction: column;
-    align-items: flex-end;
-    height: auto;
-    padding: 12px 0;
-    border-radius: 0;
+/* ── Dropdown trigger button ── */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.dropdown-toggle:hover,
+.dropdown-toggle.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+/* ── Dropdown menu ── */
+.dropdown-menu {
+  display: none !important;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  min-width: 240px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  z-index: 99999;
+}
+
+.dropdown-menu.align-right {
+  left: auto;
+  right: 0;
+}
+
+.dropdown-menu.open {
+  display: block !important;
+}
+
+.dropdown-menu li {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.dropdown-menu li a {
+  display: block;
+  padding: 8px 18px;
+  color: #1f2328;
+  text-decoration: none;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.dropdown-menu li a:hover {
+  background: #f0f4ff;
+  color: #1976d2;
+}
+
+.dropdown-menu li a.active {
+  background: #e8f0fe;
+  color: #1565c0;
+  font-weight: 600;
+}
+
+/* ── Menu separator ── */
+.menu-sep {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 4px 0;
+  padding: 0 !important;
+}
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .header-bar {
+    padding: 0 12px;
+    height: 52px;
   }
-  .nav li {
-    margin: 8px 0 0 0;
+
+  .brand-name {
+    display: none;
+  }
+
+  .nav > ul > li > a {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .dropdown-toggle {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .dropdown-menu {
+    right: -8px;
+    min-width: 180px;
   }
 }

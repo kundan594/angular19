@@ -1,0 +1,38 @@
+<div class="hub-wrapper">
+
+  <div class="hub-hero">
+    <div class="hub-hero-inner">
+      <div class="hub-title">
+        <span class="hub-icon">🛠</span>
+        <div>
+          <h1>Chrome DevTools Debugger</h1>
+          <p>12 interactive Angular bugs — each reproducible in DevTools in &lt; 2 minutes</p>
+        </div>
+      </div>
+      <div class="hub-legend">
+        <span class="legend-pill elements">Elements</span>
+        <span class="legend-pill console">Console</span>
+        <span class="legend-pill sources">Sources</span>
+        <span class="legend-pill network">Network</span>
+        <span class="legend-pill performance">Performance</span>
+        <span class="legend-pill memory">Memory</span>
+        <span class="legend-pill application">Application</span>
+        <span class="legend-pill lighthouse">Lighthouse</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <a *ngFor="let c of cards" [routerLink]="c.path" class="scenario-card">
+      <div class="card-top">
+        <span class="card-badge">{{ c.badge }}</span>
+        <span class="card-panel" [class]="'panel-' + c.panel.toLowerCase()">{{ c.panel }}</span>
+      </div>
+      <div class="card-icon">{{ c.icon }}</div>
+      <h3 class="card-title">{{ c.title }}</h3>
+      <p class="card-desc">{{ c.desc }}</p>
+      <span class="card-arrow">Open →</span>
+    </a>
+  </div>
+
+</div>

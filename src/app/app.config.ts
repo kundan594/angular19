@@ -10,6 +10,7 @@ import { employeesReducer } from './employees/employees.reducer';
 import { EmployeesEffects } from './employees/employees.effects';
 import { API_URL } from './shared/api.token';
 import { loggingInterceptor  } from 'my-lib';
+import { TasksService } from './serviceExample/tasks/tasks.service';
 
 
 import { tap } from 'rxjs';
@@ -40,6 +41,7 @@ import { tap } from 'rxjs';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
+    TasksService,
     importProvidersFrom(HttpClientModule),
     provideRouter(
       routes,

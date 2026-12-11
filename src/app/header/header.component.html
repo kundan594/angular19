@@ -1,26 +1,60 @@
 <header>
-  <img src="task-management-logo.png" alt="A todo list" />
-  <ul class="nav">
-  <li><a routerLink="/employees" routerLinkActive="active">Employees</a></li>
-   <li><a routerLink="/iframe" routerLinkActive="active">iframe</a></li>
-  <li><a routerLink="/products" routerLinkActive="active">Products</a></li>
-  <li><a routerLink="/posts" routerLinkActive="active">Posts</a></li>
-  <li><a routerLink="/comments" routerLinkActive="active">Comments</a></li>
-  <li><a routerLink="/invest" routerLinkActive="active">Invest</a></li>
-  <li><a routerLink="/status" routerLinkActive="active">Status</a></li>
-  <li><a routerLink="/lifecycle" routerLinkActive="active">Lifecycle</a></li>
-  <li><a routerLink="/directive" routerLinkActive="active">Directive</a></li>
-  <li><a routerLink="/pipe" routerLinkActive="active">Pipe</a></li>
-  <li><a routerLink="/service" routerLinkActive="active">Service Example</a></li>
-  <li><a routerLink="/zone" routerLinkActive="active">Change Detection </a></li>
-  <li><a routerLink="/rxjs" routerLinkActive="active"> RX Js </a></li>
-  <li><a routerLink="/place" routerLinkActive="active">Place</a></li>
-  <li><a routerLink="/form" routerLinkActive="active">Form</a></li>
-</ul>
-  <div>
-    <h1>EasyTask</h1>
-    <p>Enterprise-level task management without friction</p>
+  <div class="header-bar">
+    <div class="brand">
+      <img src="task-management-logo.png" alt="EasyTask logo" />
+      <span class="brand-name">EasyTask</span>
+    </div>
+
+    <nav class="nav">
+      <ul>
+        <li><a routerLink="/employees" routerLinkActive="active">Employees</a></li>
+        <li><a routerLink="/perf" routerLinkActive="active">⚡ Perf Lab</a></li>
+        <!-- Chrome Debugger dropdown -->
+        <li class="dropdown" (mouseenter)="dbugOpen=true" (mouseleave)="dbugOpen=false">
+          <button type="button" class="dropdown-toggle" [class.active]="dbugOpen" (click)="toggleDbug($event)">
+            Chrome Debugger 🛠 ▾
+          </button>
+          <ul class="dropdown-menu" [class.open]="dbugOpen">
+            <li><a routerLink="/chromedebugger"            routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeAll()">🗂 All Scenarios</a></li>
+            <li class="menu-sep"></li>
+            <li><a routerLink="/chromedebugger/scenario-a" routerLinkActive="active" (click)="closeAll()">A — Click Not Firing</a></li>
+            <li><a routerLink="/chromedebugger/scenario-b" routerLinkActive="active" (click)="closeAll()">B — Click Fires N×</a></li>
+            <li><a routerLink="/chromedebugger/01-elements"    routerLinkActive="active" (click)="closeAll()">01 — Duplicate Listeners</a></li>
+            <li><a routerLink="/chromedebugger/02-console"     routerLinkActive="active" (click)="closeAll()">02 — Silent Error Swallow</a></li>
+            <li><a routerLink="/chromedebugger/03-sources"     routerLinkActive="active" (click)="closeAll()">03 — Off-by-One Crash</a></li>
+            <li><a routerLink="/chromedebugger/04-network"     routerLinkActive="active" (click)="closeAll()">04 — HTTP Race Condition</a></li>
+            <li><a routerLink="/chromedebugger/05-performance" routerLinkActive="active" (click)="closeAll()">05 — Long Task O(n²)</a></li>
+            <li><a routerLink="/chromedebugger/06-memory"      routerLinkActive="active" (click)="closeAll()">06 — Leaked Subscription</a></li>
+            <li><a routerLink="/chromedebugger/07-application" routerLinkActive="active" (click)="closeAll()">07 — Stale localStorage</a></li>
+            <li><a routerLink="/chromedebugger/08-race"        routerLinkActive="active" (click)="closeAll()">08 — Typeahead Race</a></li>
+            <li><a routerLink="/chromedebugger/09-angular"     routerLinkActive="active" (click)="closeAll()">09 — Detached CD</a></li>
+            <li><a routerLink="/chromedebugger/10-lighthouse"  routerLinkActive="active" (click)="closeAll()">10 — Lighthouse Audit</a></li>
+          </ul>
+        </li>
+        <li><a routerLink="/iframe" routerLinkActive="active">iFrame</a></li>
+
+        <!-- Angular Concepts dropdown -->
+        <li class="dropdown" (mouseenter)="menuOpen=true" (mouseleave)="menuOpen=false">
+          <button type="button" class="dropdown-toggle" [class.active]="menuOpen" (click)="toggleMenu($event)">
+            Angular Concepts ▾
+          </button>
+          <ul class="dropdown-menu align-right" [class.open]="menuOpen">
+            <li><a routerLink="/invest"     routerLinkActive="active" (click)="closeAll()">💰 Investment</a></li>
+            <li><a routerLink="/status"     routerLinkActive="active" (click)="closeAll()">📊 Status App</a></li>
+            <li><a routerLink="/lifecycle"  routerLinkActive="active" (click)="closeAll()">🔄 Lifecycle</a></li>
+            <li><a routerLink="/directive"  routerLinkActive="active" (click)="closeAll()">🎯 Directives</a></li>
+            <li><a routerLink="/pipe"       routerLinkActive="active" (click)="closeAll()">🔧 Pipes</a></li>
+            <li><a routerLink="/service"    routerLinkActive="active" (click)="closeAll()">⚙️ Services &amp; DI</a></li>
+            <li><a routerLink="/zone"       routerLinkActive="active" (click)="closeAll()">⚡ Change Detection</a></li>
+            <li><a routerLink="/rxjs"       routerLinkActive="active" (click)="closeAll()">🌊 RxJS</a></li>
+            <li><a routerLink="/place"      routerLinkActive="active" (click)="closeAll()">📍 Places (HTTP)</a></li>
+            <li><a routerLink="/form"       routerLinkActive="active" (click)="closeAll()">📝 Forms</a></li>
+            <li><a routerLink="/products"   routerLinkActive="active" (click)="closeAll()">🛒 Products</a></li>
+            <li><a routerLink="/posts"      routerLinkActive="active" (click)="closeAll()">📰 Posts</a></li>
+            <li><a routerLink="/comments"   routerLinkActive="active" (click)="closeAll()">💬 Comments</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
   </div>
 </header>
-
-

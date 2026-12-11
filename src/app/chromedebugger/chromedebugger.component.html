@@ -1,0 +1,147 @@
+<div class="debugger-container">
+  <h1>Chrome DevTools Debugger: Scenario A — Click Handler Not Firing</h1>
+  <p class="description">
+    Interactive simulation demonstrating real-world debugging scenarios for click handler issues in Chrome DevTools.
+  </p>
+
+  <!-- Scenario Guide Box -->
+  <div class="guide-box">
+    <h3>🔍 Debugging Checklist (Chrome DevTools)</h3>
+    <ol>
+      <li><strong>Inspect element</strong> &rarr; Open <strong>Event Listeners</strong> tab &rarr; check <code>click</code>.</li>
+      <li><strong>Not listed?</strong> Listener was never attached.
+        <ul>
+          <li><code>*ngIf</code> removed the element before listener registration.</li>
+          <li>Component not initialized / lifecycle timing issue.</li>
+          <li>An invisible overlay element (e.g. <code>position: absolute/fixed</code>) is sitting on top, intercepting clicks.</li>
+        </ul>
+      </li>
+      <li><strong>Listener is there but handler isn't yours?</strong>
+        <ul>
+          <li>Another element / ancestor is calling <code>stopPropagation()</code>.</li>
+          <li>Enable <em>Ancestors</em> checkbox in Chrome DevTools Event Listeners tab to find it.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <div class="scenarios-grid">
+    <!-- Sub-scenario 1: *ngIf / Lifecycle Timing -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 1</span>
+        <h2>Element Removed / *ngIf Timing</h2>
+      </div>
+      <p class="card-desc">
+        When an element is conditionally removed with <code>*ngIf</code>, inspecting the DOM won't find the element or its listener until rendered.
+      </p>
+
+      <div class="controls">
+        <button class="btn btn-secondary" (click)="toggleNgIfButton()">
+          {{ showNgIfButton ? 'Hide Button (*ngIf = false)' : 'Render Button (*ngIf = true)' }}
+        </button>
+      </div>
+
+      <div class="demo-area">
+        <div *ngIf="showNgIfButton; else placeholder">
+          <button class="btn btn-primary" (click)="onNgIfButtonClick()">
+            🎯 Click Me (Rendered)
+          </button>
+        </div>
+        <ng-template #placeholder>
+          <div class="placeholder-box">
+            <em>Element is not currently in the DOM (<code>*ngIf="false"</code>). DevTools Event Listeners list will show nothing.</em>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="console-box">
+        <strong>Logs:</strong>
+        <div *ngIf="ngIfClickLog.length === 0" class="muted">No click events logged yet.</div>
+        <div *ngFor="let log of ngIfClickLog" class="log-entry">{{ log }}</div>
+      </div>
+    </div>
+
+    <!-- Sub-scenario 2: Invisible Overlay -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 2</span>
+        <h2>Invisible Overlay Intercepting Clicks</h2>
+      </div>
+      <p class="card-desc">
+        A transparent element with <code>position: absolute</code> sits above the button (higher z-index), stealing user click events.
+      </p>
+
+      <div class="controls">
+        <button class="btn btn-secondary" (click)="toggleOverlay()">
+          Overlay: <strong>{{ overlayActive ? 'ACTIVE (Blocking)' : 'DISABLED (Clickable)' }}</strong>
+        </button>
+      </div>
+
+      <div class="demo-area relative-box">
+        <button class="btn btn-primary" (click)="onTargetButtonClick()">
+          🎯 Target Action Button
+        </button>
+
+        <!-- Invisible overlay simulating position:absolute element on top -->
+        <div
+          *ngIf="overlayActive"
+          class="invisible-overlay"
+          (click)="onOverlayClick()"
+          title="Invisible overlay intercepting click"
+        >
+          <span class="overlay-badge">👻 Invisible Overlay Layer (z-index: 10)</span>
+        </div>
+      </div>
+
+      <div class="console-box">
+        <strong>Logs:</strong>
+        <div *ngIf="overlayClickLog.length === 0" class="muted">Try clicking the button above while overlay is active.</div>
+        <div *ngFor="let log of overlayClickLog" class="log-entry">{{ log }}</div>
+      </div>
+    </div>
+
+    <!-- Sub-scenario 3: stopPropagation in Ancestor -->
+    <div class="card">
+      <div class="card-header">
+        <span class="badge">Case 3</span>
+        <h2>Ancestor Calling stopPropagation()</h2>
+      </div>
+      <p class="card-desc">
+        A parent/ancestor wrapper intercepts the event and invokes <code>event.stopPropagation()</code>, preventing listeners on outer ancestors from triggering.
+      </p>
+
+      <div class="controls">
+        <button class="btn btn-secondary" (click)="togglePropagation()">
+          stopPropagation: <strong>{{ propagationStopped ? 'ENABLED' : 'DISABLED' }}</strong>
+        </button>
+      </div>
+
+      <div class="demo-area">
+        <!-- Outer Parent Container -->
+        <div class="parent-container" (click)="onParentContainerClick()">
+          <span class="level-label">Outer Container Listener (Clicks should bubble here)</span>
+
+          <!-- Ancestor Interceptor Wrapper -->
+          <div class="ancestor-wrapper" (click)="onAncestorCaptureClick($event)">
+            <span class="level-label">Ancestor Wrapper {{ propagationStopped ? '(calling stopPropagation)' : '' }}</span>
+
+            <button class="btn btn-primary" (click)="onChildButtonClick($event)">
+              🎯 Child Button
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="console-box">
+        <strong>Logs:</strong>
+        <div *ngIf="propagationLog.length === 0" class="muted">Click the child button to test event bubbling.</div>
+        <div *ngFor="let log of propagationLog" class="log-entry">{{ log }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-outline" (click)="clearLogs()">Clear All Logs</button>
+  </div>
+</div>

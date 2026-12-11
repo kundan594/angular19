@@ -1,15 +1,140 @@
+<div class="page">
 
-<div class="container">
+  <!-- ══════════════════════════════════════════════════════
+       POST PIPELINE DEBUGGER
+       ══════════════════════════════════════════════════════ -->
+  <section class="card">
+    <h2>🔬 RxJS Pipeline Debugger — Real HTTP Posts</h2>
+    <p class="desc">
+      Fetches real data from <code>jsonplaceholder.typicode.com/posts</code> through a
+      <strong>tap → map → catchError</strong> pipeline. Select a mode, click Load Posts,
+      then set a breakpoint inside each <code>tap</code> in Sources to inspect the value
+      at that exact stage.
+    </p>
 
-
-  <div class="container">
-  <h2 class="my-4">concatMap</h2>
-
-  <div class="my-4 form-inline">
-    <div class="d-flex">
-      <input #endpointInput  id="endpoint" class="form-control" type="text" />
-      <button #fetchButton id="fetch" class="btn btn-primary mx-1">Fetch</button>
+    <!-- Mode selector -->
+    <div class="modes">
+      <label class="mode-btn" [class.selected]="selectedMode===0">
+        <input type="radio" name="mode" [value]="0" [(ngModel)]="selectedMode" />
+        ✅ Mode 0 — Success
+        <small>GET /posts → filter userId === 1 → 10 posts displayed</small>
+      </label>
+      <label class="mode-btn" [class.selected]="selectedMode===1">
+        <input type="radio" name="mode" [value]="1" [(ngModel)]="selectedMode" />
+        ⚠️ Mode 1 — Filter Bug
+        <small>HTTP returns 100 posts but filter(userId===999) removes all of them</small>
+      </label>
+      <label class="mode-btn" [class.selected]="selectedMode===2">
+        <input type="radio" name="mode" [value]="2" [(ngModel)]="selectedMode" />
+        ❌ Mode 2 — Server Error
+        <small>throwError() fires before HTTP — TAP #2 and TAP #3 never run</small>
+      </label>
     </div>
-  </div>
-</div>
+
+    <button class="btn-load" (click)="loadPosts()" [disabled]="loading">
+      {{ loading ? '⏳ Fetching from jsonplaceholder…' : '▶ Load Posts' }}
+    </button>
+
+    <!-- Pipeline execution log -->
+    <div class="pipeline-trace" *ngIf="pipelineLog.length > 0">
+      <div class="trace-header">Pipeline execution log</div>
+      <div
+        *ngFor="let entry of pipelineLog"
+        class="log-entry"
+        [class.warn]="entry.includes('⚠️')"
+        [class.err]="entry.includes('CATCH ERROR')"
+        [class.ok]="entry.includes('SUBSCRIBE')">
+        {{ entry }}
+      </div>
+    </div>
+
+    <!-- Error banner -->
+    <div class="error-banner" *ngIf="errorMessage">
+      ❌ {{ errorMessage }}
+    </div>
+
+    <!-- Empty result notice -->
+    <div class="empty-notice"
+         *ngIf="!loading && pipelineLog.length > 0 && posts.length === 0 && !errorMessage">
+      ⚠️ Pipeline completed but <strong>0 posts</strong> reached subscribe.<br>
+      TAP #2 had 100 posts — TAP #3 shows 0 → <code>filter(userId===999)</code> removed everything.
+    </div>
+
+    <!-- Posts table -->
+    <div *ngIf="posts.length > 0" class="posts-table">
+      <div class="table-header">Posts ({{ posts.length }}) — userId: {{ posts[0]?.userId }}</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px">ID</th>
+            <th style="width:70px">User</th>
+            <th>Title</th>
+            <th>Body (preview)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of posts">
+            <td>{{ p.id }}</td>
+            <td><span class="user-badge">{{ p.userId }}</span></td>
+            <td class="title-cell">{{ p.title }}</td>
+            <td class="body-cell">{{ p.body | slice:0:60 }}…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Debugger guide -->
+    <div class="guide-box">
+      <h3>🛠 How to debug in Sources</h3>
+      <ol>
+        <li>
+          DevTools → <strong>Sources</strong> → <kbd>Ctrl+P</kbd> →
+          <code>rxjs.compponent.ts</code>
+        </li>
+        <li>Set breakpoint on <strong>TAP #2</strong> line — inspect <code>rawPosts.length</code> (should be 100)</li>
+        <li>Click <strong>Load Posts</strong> → execution pauses at TAP #2</li>
+        <li>Expand <strong>Scope → rawPosts</strong> → see all 100 post objects</li>
+        <li>Resume → pauses at <strong>TAP #3</strong> → compare <code>filtered.length</code></li>
+        <li><strong>Mode 1:</strong> TAP #2 = 100, TAP #3 = 0 → filter bug found ✅</li>
+        <li><strong>Mode 2:</strong> TAP #2 and TAP #3 never hit → jumps straight to catchError ✅</li>
+      </ol>
+
+      <!-- Stage map -->
+      <div class="stage-map">
+        <div class="stage trigger">loadTrigger$.next()</div>
+        <div class="arrow">▼</div>
+        <div class="stage tap">TAP #1 — reset UI, loading = true</div>
+        <div class="arrow">▼</div>
+        <div class="stage op">concatMap → HttpClient.get('/posts')</div>
+        <div class="arrow">▼</div>
+        <div class="stage tap">TAP #2 — raw HTTP response (100 posts) ← breakpoint here</div>
+        <div class="arrow">▼</div>
+        <div class="stage op">map — filter(userId === 1)  [mode 1: userId===999 = bug]</div>
+        <div class="arrow">▼</div>
+        <div class="stage tap">TAP #3 — after filter (10 posts | 0 in mode 1) ← compare here</div>
+        <div class="arrow">▼</div>
+        <div class="stage err">catchError — mode 2 only (TAP #2/#3 skipped)</div>
+        <div class="arrow">▼</div>
+        <div class="stage tap">TAP #4 — final value before subscribe (always runs)</div>
+        <div class="arrow">▼</div>
+        <div class="stage sub">subscribe — this.posts = result</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       SINGLE POST FETCH — concatMap + ajax
+       ══════════════════════════════════════════════════════ -->
+  <section class="card">
+    <h2>concatMap — Fetch Single Post by ID</h2>
+    <p class="desc">
+      Enter a post ID (1–100) and click Fetch. Uses <code>rxjs/ajax</code> with
+      <code>tap</code> at each stage. Results appear in the Console.
+    </p>
+    <div class="d-flex">
+      <input #endpointInput placeholder="Post ID (1–100)" class="input" type="number" min="1" max="100" />
+      <button #fetchButton class="btn-fetch">Fetch Post</button>
+    </div>
+  </section>
+
 </div>
