@@ -79,6 +79,10 @@ export const routes: Routes = [
   { path: 'chromedebugger/09-angular',     component: DbgAngularComponent },
   { path: 'chromedebugger/10-lighthouse',  component: DbgLighthouseComponent },
   { path: 'perf', component: PerfLabComponent },
+  // Performance issues lab (lazy): hub at /performance, one page per issue at /performance/<id>
+  { path: 'performance', loadChildren: () => import('./performance/performance.routes').then((m) => m.PERFORMANCE_ROUTES) },
+  // E-commerce RxJS practice lab (lazy: its own providers/caches live only while on /shop)
+  { path: 'shop', loadChildren: () => import('./ecommerce/shop.routes').then((m) => m.SHOP_ROUTES) },
   
   
   
